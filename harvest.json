@@ -1,0 +1,656 @@
+{
+ "id": "Harvest29",
+ "active": true,
+ "connections": {
+  "Daily Schedule (07:00 demo)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Lots",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Portfolio Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Lots",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Lots": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Check Harvest Risk",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Check Harvest Risk": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Status",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Lots": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Harvest Totals Check",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Harvest Totals Check": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Verdict",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "AI Advisor Brief Draft": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Results": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build Harvest Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build Harvest Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — Harvest Check",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Respond — Harvest Check": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Log Run Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Status": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 3,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 4,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 5,
+      "node": "Merge Lots",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Verdict": {
+   "main": [
+    [
+     {
+      "index": 1,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI Tax-Loss Harvest Checker",
+ "nodes": [
+  {
+   "id": "6488ddc8-691c-4a11-b600-c845729968ed",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI Tax-Loss Harvest Checker (demo portfolio - schedule runs labelled demo)\nTwo days before December 31, a $1,500 tax loss looked harvestable - until a purchase inside an IRA turned it into a loss that could vanish forever. Portfolio Webhook POST /tax-loss-harvest-checker ({portfolio_label, planned_sale_date, filing_status, realized_short_term, realized_long_term, carryover_short_term_loss, carryover_long_term_loss, planned_rebuy_date, lots:[{lot_id, symbol, shares, basis_per_share, current_price, acquisition_date, recent_purchases:[{account_type: taxable|spouse_taxable|ira|spouse_ira|roth_ira, shares, purchase_date, substantially_identical}]}]}) + daily Schedule (07:00, demo portfolio until a real portfolio feed is connected). Deterministic Code in integer cents: character held >1 year = long-term, <=1 year = short-term (CCC acquired 2025-12-30, sold 2026-12-29 = 364 days, still short-term); wash-sale window 29 Nov 2026-28 Jan 2027 (30 days before/after sale); partial repurchase disallows only matched shares (CCC 10-sh dividend reinvestment 2026-12-15: $90 deferred into replacement basis, $630 harvestable); IRA repurchase = PERMANENT-loss risk, no basis increase, Rev. Rul. 2008-5 (DDD $1,500 blocked, spouse IRA bought 60 sh 2026-12-20, kept separate); gain lots never harvested (EEE +$600 trap, $0); missing basis = UNKNOWN, never guessed (FFF separate). Harvestable $4,930 (short-term $3,130 + long-term $1,800); Schedule D netting net gain $11,000 -> $6,070; net loss offsets other income up to $3,000 ($1,500 MFS), rest carried forward keeping character; earliest safe rebuy 29 Jan 2027. AI (Groq) drafts the advisor brief ONLY when a wash/IRA/unknown review item is present, only from verified numbers; clean/gain/unknown-only portfolios get the deterministic report, brief=null. No trades placed, not tax advice; CPA/advisor review required.",
+    "height": 400,
+    "width": 680
+   }
+  },
+  {
+   "id": "2ca8138a-337b-40a1-8eac-a8c21b6dfdac",
+   "name": "Daily Schedule (07:00 demo)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 7 * * *"
+      }
+     ]
+    }
+   },
+   "notes": "Daily tax-loss harvest check 07:00. Runs the labelled demo taxable portfolio until a real portfolio feed is connected; live portfolios arrive on the webhook."
+  },
+  {
+   "id": "ca02683a-7541-4d2b-aef4-52ac90c8fba2",
+   "name": "Portfolio Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    680
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "tax-loss-harvest-checker",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST one taxable portfolio here (JSON): {portfolio_label: 'Taxable portfolio', planned_sale_date: '2026-12-29', filing_status: 'single', realized_short_term: 4200, realized_long_term: 6800, carryover_short_term_loss: 0, carryover_long_term_loss: 0, planned_rebuy_date: null, lots: [{lot_id: 'L1', symbol: 'AAA', shares: 100, basis_per_share: 80, current_price: 55, acquisition_date: '2026-03-02', recent_purchases: []}, ...]}. Missing basis/date/price or unknown substantially-identical status = UNKNOWN, never guessed. No trades placed, not tax advice; CPA review required.",
+   "webhookId": "b7d2e9a4-5c31-4f8e-a6d2-9e1c4b7f2058"
+  },
+  {
+   "id": "5b15e1b6-1c8a-40d0-952e-405ef7f1c850",
+   "name": "Validate Lots",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\n// Schedule Trigger runs carry no portfolio: fall back to\n// the labelled demo portfolio so the daily run is\n// runnable as-is. In live use the webhook forwards one\n// taxable portfolio. Missing basis / acquisition date /\n// price are kept missing on purpose - the checker marks\n// them UNKNOWN, never guesses. Substantially identical\n// is a facts question: purchases carry an explicit\n// substantially_identical flag, unknown stays unknown.\nconst DEMO = {\n  portfolio_label: 'Demo taxable portfolio - Tue 29 Dec 2026',\n  planned_sale_date: '2026-12-29',\n  filing_status: 'single',\n  realized_short_term: 4200,\n  realized_long_term: 6800,\n  carryover_short_term_loss: 0,\n  carryover_long_term_loss: 0,\n  planned_rebuy_date: null,\n  lots: [\n    {lot_id: 'L1', symbol: 'AAA', shares: 100, basis_per_share: 80, current_price: 55, acquisition_date: '2026-03-02', recent_purchases: []},\n    {lot_id: 'L2', symbol: 'BBB', shares: 50, basis_per_share: 120, current_price: 84, acquisition_date: '2024-06-10', recent_purchases: []},\n    {lot_id: 'L3', symbol: 'CCC', shares: 80, basis_per_share: 40, current_price: 31, acquisition_date: '2025-12-30', recent_purchases: [{account_type: 'taxable', shares: 10, purchase_date: '2026-12-15', substantially_identical: true, note: 'dividend reinvestment'}]},\n    {lot_id: 'L4', symbol: 'DDD', shares: 60, basis_per_share: 95, current_price: 70, acquisition_date: '2023-05-01', recent_purchases: [{account_type: 'spouse_ira', shares: 60, purchase_date: '2026-12-20', substantially_identical: true}]},\n    {lot_id: 'L5', symbol: 'EEE', shares: 40, basis_per_share: 25, current_price: 40, acquisition_date: '2025-01-15', recent_purchases: []},\n    {lot_id: 'L6', symbol: 'FFF', shares: 25, basis_per_share: null, current_price: 18, acquisition_date: '2025-05-01', recent_purchases: []}\n  ]\n};\nconst hasLots = Array.isArray(body.lots);\nconst src = hasLots ? body : DEMO;\nif (!src.lots.length) throw new Error('Invalid portfolio: lots must be a non-empty array');\nfunction norm(v) {\n  if (v === null || v === undefined) return null;\n  const s = v.toString().trim().toLowerCase().replace(/[\\s-]+/g, '_');\n  return s === '' ? null : s;\n}\nfunction cents(v) {\n  return (typeof v === 'number' && isFinite(v)) ? Math.round(v * 100) : null;\n}\nfunction dateOk(v) {\n  return (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v.trim())) ? v.trim() : null;\n}\nconst meta = {\n  portfolio_label: (src.portfolio_label || 'Taxable portfolio').toString().trim(),\n  planned_sale_date: dateOk(src.planned_sale_date),\n  filing_status: norm(src.filing_status),\n  realized_short_term_cents: cents(src.realized_short_term) || 0,\n  realized_long_term_cents: cents(src.realized_long_term) || 0,\n  carryover_short_term_loss_cents: Math.max(0, cents(src.carryover_short_term_loss) || 0),\n  carryover_long_term_loss_cents: Math.max(0, cents(src.carryover_long_term_loss) || 0),\n  planned_rebuy_date: dateOk(src.planned_rebuy_date),\n  source: hasLots ? 'webhook' : 'schedule-demo'\n};\nif (!meta.planned_sale_date) throw new Error('Invalid portfolio: planned_sale_date (YYYY-MM-DD) is required');\nreturn src.lots.map(function(x, i) {\n  if (!x || !x.symbol) throw new Error('Invalid portfolio: lot #' + (i + 1) + ' needs a symbol');\n  const purchases = Array.isArray(x.recent_purchases) ? x.recent_purchases.map(function(p) {\n    return {\n      account_type: norm(p && p.account_type),\n      shares: (p && typeof p.shares === 'number' && isFinite(p.shares)) ? p.shares : null,\n      purchase_date: dateOk(p && p.purchase_date),\n      substantially_identical: (p && p.substantially_identical === true) ? true\n        : (p && p.substantially_identical === false) ? false : 'unknown',\n      note: (p && p.note) ? p.note.toString().trim() : null\n    };\n  }) : [];\n  return {json: Object.assign({}, meta, {\n    seq: i,\n    lot_id: x.lot_id ? x.lot_id.toString().trim() : 'L' + (i + 1),\n    symbol: x.symbol.toString().trim().toUpperCase(),\n    shares: (typeof x.shares === 'number' && isFinite(x.shares)) ? x.shares : null,\n    basis_per_share_cents: cents(x.basis_per_share),\n    current_price_cents: cents(x.current_price),\n    acquisition_date: dateOk(x.acquisition_date),\n    recent_purchases: purchases\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "608b4248-3ad7-4e16-a31c-f0f429c73a89",
+   "name": "Check Harvest Risk",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    560
+   ],
+   "parameters": {
+    "jsCode": "// Deterministic per-lot tax-loss harvest check - AI\n// never touches this. Integer cents. Character: held\n// more than one year = long-term, one year or less =\n// short-term. Wash-sale window: 30 calendar days before\n// through 30 after the planned sale (61 days). Partial\n// repurchase disallows only the matched shares' loss:\n// taxable-account matches are deferred into replacement\n// basis; IRA matches are PERMANENT-loss risk (Rev. Rul.\n// 2008-5, no basis increase) and are matched first as\n// the worst case. Gain lots are never harvested.\n// Missing basis / acquisition date / price / shares, or\n// a purchase in the window whose substantially-identical\n// status is unknown, = UNKNOWN, never guessed.\nfunction money(c) { return c === null || c === undefined ? 'UNKNOWN' : '$' + (c / 100).toFixed(2); }\nfunction parseDate(s) {\n  const p = s.split('-');\n  return Date.UTC(+p[0], +p[1] - 1, +p[2]);\n}\nfunction fmtDate(ms) { return new Date(ms).toISOString().slice(0, 10); }\nconst DAY = 86400000;\nconst IRA_TYPES = {ira: 1, roth_ira: 1, spouse_ira: 1, spouse_roth_ira: 1};\nconst TAXABLE_TYPES = {taxable: 1, spouse_taxable: 1, spouse: 1, joint_taxable: 1};\nreturn $input.all().map(function(item) {\n  const e = item.json;\n  const flags = [];\n  const unknown_reasons = [];\n  const saleMs = parseDate(e.planned_sale_date);\n  const winStart = saleMs - 30 * DAY;\n  const winEnd = saleMs + 30 * DAY;\n  let character = null, gain_c = 0, loss_c = 0;\n  let harvestable_c = 0, deferred_c = 0, blocked_c = 0;\n  if (e.shares === null || e.shares <= 0) unknown_reasons.push('share count is missing or invalid');\n  if (e.basis_per_share_cents === null) unknown_reasons.push('basis per share is missing, so gain/loss cannot be computed');\n  if (e.current_price_cents === null) unknown_reasons.push('current price is missing, so gain/loss cannot be computed');\n  if (!e.acquisition_date) unknown_reasons.push('acquisition date is missing, so short/long character cannot be decided');\n  let held_days = null;\n  if (e.acquisition_date) {\n    held_days = Math.round((saleMs - parseDate(e.acquisition_date)) / DAY);\n    const acq = new Date(parseDate(e.acquisition_date));\n    const oneYear = Date.UTC(acq.getUTCFullYear() + 1, acq.getUTCMonth(), acq.getUTCDate());\n    character = saleMs > oneYear ? 'long-term' : 'short-term';\n  }\n  const wash = {ira_shares: 0, taxable_shares: 0, details: []};\n  (e.recent_purchases || []).forEach(function(p) {\n    if (!p.purchase_date || p.shares === null) {\n      unknown_reasons.push('a recent purchase of ' + e.symbol + ' is missing its date or share count, so the wash-sale window cannot be checked');\n      return;\n    }\n    const ms = parseDate(p.purchase_date);\n    if (ms < winStart || ms > winEnd) return;\n    if (p.substantially_identical === 'unknown') {\n      unknown_reasons.push('a ' + p.shares + '-share purchase of ' + e.symbol + ' on ' + p.purchase_date\n        + ' sits inside the wash-sale window but whether it is substantially identical is unknown - a facts question a CPA must decide, never guessed');\n      return;\n    }\n    if (p.substantially_identical !== true) return;\n    if (IRA_TYPES[p.account_type]) { wash.ira_shares += p.shares; }\n    else if (TAXABLE_TYPES[p.account_type]) { wash.taxable_shares += p.shares; }\n    else {\n      unknown_reasons.push('a purchase of ' + e.symbol + ' on ' + p.purchase_date + ' inside the wash-sale window has account type \"'\n        + (p.account_type || 'missing') + '\", so taxable-vs-IRA treatment cannot be decided');\n      return;\n    }\n    wash.details.push(p.shares + ' sh in ' + p.account_type + ' on ' + p.purchase_date + (p.note ? ' (' + p.note + ')' : ''));\n  });\n  if (!unknown_reasons.length) {\n    const perShare_c = e.current_price_cents - e.basis_per_share_cents;\n    const total_c = Math.round(perShare_c * e.shares);\n    if (total_c >= 0) {\n      gain_c = total_c;\n      flags.push(e.symbol + ' is a ' + character + ' gain lot (+' + money(gain_c) + ', held ' + held_days\n        + ' days) - gains are never harvested, $0 harvestable');\n    } else {\n      loss_c = -total_c;\n      const perShareLoss_c = -perShare_c;\n      const iraMatched = Math.min(e.shares, wash.ira_shares);\n      const taxMatched = Math.min(e.shares - iraMatched, wash.taxable_shares);\n      blocked_c = Math.round(perShareLoss_c * iraMatched);\n      deferred_c = Math.round(perShareLoss_c * taxMatched);\n      harvestable_c = loss_c - blocked_c - deferred_c;\n      flags.push(e.symbol + ' ' + character + ' loss ' + money(loss_c) + ' (' + e.shares + ' sh, basis '\n        + money(e.basis_per_share_cents) + ', price ' + money(e.current_price_cents) + ', held ' + held_days + ' days)');\n      if (blocked_c > 0) flags.push(e.symbol + ' BLOCKED_IRA - ' + wash.details.join('; ')\n        + ' inside the wash-sale window ' + fmtDate(winStart) + ' to ' + fmtDate(winEnd)\n        + ': ' + money(blocked_c) + ' of the loss risks PERMANENT disallowance (IRA purchase gets no basis increase, Rev. Rul. 2008-5) - kept separate, never in the harvestable total');\n      if (deferred_c > 0) flags.push(e.symbol + ' PARTIAL_WASH - ' + wash.details.join('; ')\n        + ' inside the wash-sale window: only the matched shares are disallowed, ' + money(deferred_c)\n        + ' deferred into replacement basis, ' + money(harvestable_c) + ' still harvestable');\n      if (blocked_c === 0 && deferred_c === 0) flags.push(e.symbol + ' HARVEST - no substantially identical purchase inside the wash-sale window '\n        + fmtDate(winStart) + ' to ' + fmtDate(winEnd) + ', full ' + money(harvestable_c) + ' harvestable');\n    }\n  } else {\n    flags.push(e.symbol + ' UNKNOWN - ' + unknown_reasons.join('; ')\n      + '; kept separate from every harvestable and blocked total, never guessed');\n  }\n  const status = unknown_reasons.length ? 'UNKNOWN'\n    : (gain_c > 0 || loss_c === 0 ? 'GAIN'\n      : (blocked_c > 0 && harvestable_c === 0 && deferred_c === 0 ? 'BLOCKED_IRA'\n        : (blocked_c > 0 || deferred_c > 0 ? 'PARTIAL_WASH' : 'HARVEST')));\n  const action_item = status === 'BLOCKED_IRA'\n    ? e.symbol + ': do not sell into the IRA purchase - ' + money(blocked_c)\n      + ' ' + character + ' loss risks permanent disallowance; wait until the wash-sale window clears and get CPA review'\n    : (status === 'PARTIAL_WASH'\n      ? e.symbol + ': ' + money(harvestable_c) + ' ' + character + ' harvestable now'\n        + (deferred_c > 0 ? ', ' + money(deferred_c) + ' wash-deferred into replacement basis' : '')\n        + (blocked_c > 0 ? ', ' + money(blocked_c) + ' blocked as IRA permanent-loss risk' : '')\n      : (status === 'HARVEST'\n        ? e.symbol + ': ' + money(harvestable_c) + ' ' + character + ' loss harvestable, no wash-sale purchase in the window'\n        : (status === 'UNKNOWN'\n          ? e.symbol + ': confirm ' + unknown_reasons.join('; ') + ' - kept separate, never guessed'\n          : null)));\n  const line = e.symbol + ': ' + status\n    + (character ? ' (' + character + (held_days !== null ? ', held ' + held_days + ' days' : '') + ')' : '')\n    + (loss_c > 0 ? ', loss ' + money(loss_c) + ', harvestable ' + money(harvestable_c) : '')\n    + (deferred_c > 0 ? ', deferred ' + money(deferred_c) : '')\n    + (blocked_c > 0 ? ', IRA permanent-risk ' + money(blocked_c) + ' (separate)' : '')\n    + (status === 'GAIN' ? ', gain +' + money(gain_c) + ', $0 harvested' : '')\n    + (status === 'UNKNOWN' ? ' (separate, never guessed)' : '');\n  return {json: Object.assign({}, e, {\n    status, character, held_days, flags, action_item, lot_line: line,\n    unknown_reasons,\n    wash_window_start: fmtDate(winStart), wash_window_end: fmtDate(winEnd),\n    earliest_safe_rebuy_date: fmtDate(saleMs + 31 * DAY),\n    gain_cents: gain_c, loss_cents: loss_c,\n    harvestable_cents: harvestable_c, deferred_cents: deferred_c,\n    blocked_ira_cents: blocked_c,\n    gain_amount: gain_c / 100, loss_amount: loss_c / 100,\n    harvestable_amount: harvestable_c / 100,\n    deferred_amount: deferred_c / 100,\n    blocked_ira_amount: blocked_c / 100\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "d397cf79-d8e5-42ea-87d2-67d30aafb417",
+   "name": "Route by Status",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    760,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "790b8732-76a8-455a-b650-c49d660e1c43",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "HARVEST",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "HARVEST"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "fd45b59d-8971-413b-b682-5c8b9d9c7dd4",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "PARTIAL_WASH",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "PARTIAL_WASH"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "3551b8b3-e79f-46e8-97c9-2a99216df7bd",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "BLOCKED_IRA",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "BLOCKED_IRA"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "6f675d1f-31fc-4341-a475-3c430b24c067",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "GAIN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "GAIN"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "0afdb453-0427-4ad6-bbd7-81c6d691914f",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "UNKNOWN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "UNKNOWN"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "UNKNOWN"
+    }
+   }
+  },
+  {
+   "id": "7e0d518b-6ac0-45b2-8cf4-48d3b622f6ba",
+   "name": "Merge Lots",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1000,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 6,
+    "options": {}
+   }
+  },
+  {
+   "id": "ba4c165d-fd16-4a85-bb53-901c679ad5cb",
+   "name": "Harvest Totals Check",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1240,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const meta = $('Validate Lots').first().json;\n// Merge Lots appends HARVEST / PARTIAL_WASH / BLOCKED_IRA\n// / GAIN / UNKNOWN (+fallback). Dedupe by lot_id, restore\n// lot order, then deterministic totals + Schedule D\n// netting in integer cents: short vs short, long vs\n// long, then crossover; net loss offsets other income up\n// to $3,000 ($1,500 married filing separately), remainder\n// carried forward keeping character, short-term used\n// first. Harvestable, wash-deferred, IRA permanent-risk\n// and unknown are kept separate - never merged, never\n// guessed. AI advisor brief runs ONLY when a wash/IRA/\n// unknown review item sits alongside a harvestable or\n// blocked amount; clean/gain/unknown-only portfolios\n// return the deterministic report with advisor_brief=null.\n// No trades are placed and this is not tax advice.\nconst seen = {};\nconst lots = [];\n$input.all().forEach(function(i) {\n  const t = i.json;\n  if (t && t.lot_id && !seen[t.lot_id]) { seen[t.lot_id] = true; lots.push(t); }\n});\nif (!lots.length) throw new Error('Harvest check failed: no lots reached the report');\nlots.sort(function(a, b) { return a.seq - b.seq; });\nfunction money(c) { return (c < 0 ? '-$' : '$') + (Math.abs(c) / 100).toFixed(2); }\nfunction sumIf(pred, key) {\n  return lots.filter(pred).reduce(function(s, t) { return s + (t[key] || 0); }, 0);\n}\nfunction count(status) { return lots.filter(function(t) { return t.status === status; }).length; }\nconst harv_st_c = sumIf(function(t) { return t.character === 'short-term'; }, 'harvestable_cents');\nconst harv_lt_c = sumIf(function(t) { return t.character === 'long-term'; }, 'harvestable_cents');\nconst harv_c = harv_st_c + harv_lt_c;\nconst deferred_c = sumIf(function() { return true; }, 'deferred_cents');\nconst blocked_c = sumIf(function() { return true; }, 'blocked_ira_cents');\nconst gain_not_harvested_c = sumIf(function(t) { return t.status === 'GAIN'; }, 'gain_cents');\n// Schedule D netting, integer cents, signed gains.\nconst st_before_c = meta.realized_short_term_cents - meta.carryover_short_term_loss_cents;\nconst lt_before_c = meta.realized_long_term_cents - meta.carryover_long_term_loss_cents;\nconst total_before_c = st_before_c + lt_before_c;\nconst st_after_c = st_before_c - harv_st_c;\nconst lt_after_c = lt_before_c - harv_lt_c;\nlet net_gain_c = 0, net_loss_c = 0, st_loss_c = 0, lt_loss_c = 0;\nif (st_after_c >= 0 && lt_after_c >= 0) {\n  net_gain_c = st_after_c + lt_after_c;\n} else if (st_after_c < 0 && lt_after_c < 0) {\n  st_loss_c = -st_after_c; lt_loss_c = -lt_after_c;\n  net_loss_c = st_loss_c + lt_loss_c;\n} else {\n  const combined = st_after_c + lt_after_c;\n  if (combined >= 0) { net_gain_c = combined; }\n  else {\n    net_loss_c = -combined;\n    if (st_after_c < 0) st_loss_c = net_loss_c; else lt_loss_c = net_loss_c;\n  }\n}\nconst isMfs = meta.filing_status === 'married_filing_separately' || meta.filing_status === 'mfs';\nconst filingKnown = ['single', 'married_filing_jointly', 'mfj', 'head_of_household', 'hoh',\n  'married_filing_separately', 'mfs'].indexOf(meta.filing_status) !== -1;\nconst limit_c = isMfs ? 150000 : 300000;\nlet allowance_c = 0, carry_st_c = 0, carry_lt_c = 0, limit_unknown = false;\nif (net_loss_c > 0) {\n  if (!filingKnown) { limit_unknown = true; }\n  else {\n    allowance_c = Math.min(net_loss_c, limit_c);\n    let remaining = allowance_c;\n    const fromSt = Math.min(st_loss_c, remaining);\n    carry_st_c = st_loss_c - fromSt; remaining -= fromSt;\n    const fromLt = Math.min(lt_loss_c, remaining);\n    carry_lt_c = lt_loss_c - fromLt;\n  }\n}\nconst carry_c = carry_st_c + carry_lt_c;\nconst first = lots[0];\nconst rebuy_warning = (meta.planned_rebuy_date\n  && meta.planned_rebuy_date >= meta.planned_sale_date\n  && meta.planned_rebuy_date <= first.wash_window_end)\n  ? 'Planned rebuy ' + meta.planned_rebuy_date + ' falls inside the wash-sale window (through '\n    + first.wash_window_end + ') - rebuying substantially identical shares then would wash the harvested loss; earliest safe rebuy is '\n    + first.earliest_safe_rebuy_date + '.'\n  : null;\nconst review = lots.filter(function(t) { return t.status !== 'HARVEST' && t.status !== 'GAIN'; });\nconst verdict = (review.length || rebuy_warning || limit_unknown) ? 'REVIEW_NEEDED' : 'HARVEST_READY';\nconst brief_route = (review.length && (harv_c > 0 || blocked_c > 0)) ? 'AI_BRIEF' : 'DETERMINISTIC';\nconst flags = [];\nlots.forEach(function(t) { t.flags.forEach(function(f) { flags.push(f); }); });\nif (rebuy_warning) flags.push(rebuy_warning);\nif (limit_unknown) flags.push('Filing status \"' + (meta.filing_status || 'missing')\n  + '\" is unknown, so the $3,000 vs $1,500 capital-loss limit is UNKNOWN, never guessed');\nconst totals = {\n  lots_total: lots.length,\n  harvest_count: count('HARVEST'),\n  partial_wash_count: count('PARTIAL_WASH'),\n  blocked_ira_count: count('BLOCKED_IRA'),\n  gain_count: count('GAIN'),\n  unknown_count: count('UNKNOWN'),\n  harvestable_short_term_total: harv_st_c / 100,\n  harvestable_long_term_total: harv_lt_c / 100,\n  harvestable_total: harv_c / 100,\n  wash_deferred_total: deferred_c / 100,\n  ira_permanent_risk_total: blocked_c / 100,\n  gain_not_harvested_total: gain_not_harvested_c / 100,\n  planned_sale_date: meta.planned_sale_date,\n  wash_window_start: first.wash_window_start,\n  wash_window_end: first.wash_window_end,\n  earliest_safe_rebuy_date: first.earliest_safe_rebuy_date,\n  filing_status: meta.filing_status,\n  net_short_before: st_before_c / 100,\n  net_long_before: lt_before_c / 100,\n  total_before: total_before_c / 100,\n  net_short_after: st_after_c / 100,\n  net_long_after: lt_after_c / 100,\n  net_gain_after: net_gain_c / 100,\n  net_loss_after: net_loss_c / 100,\n  loss_offset_other_income: allowance_c / 100,\n  loss_limit: filingKnown ? limit_c / 100 : null,\n  carryforward_total: carry_c / 100,\n  carryforward_short_term: carry_st_c / 100,\n  carryforward_long_term: carry_lt_c / 100\n};\nconst harvest_lines = lots.filter(function(t) { return t.action_item && t.status !== 'UNKNOWN'; })\n  .map(function(t) { return t.action_item; });\nconst confirm_lines = lots.filter(function(t) { return t.status === 'UNKNOWN'; })\n  .map(function(t) { return t.action_item; });\nconst action_lines = lots.filter(function(t) { return t.action_item; })\n  .map(function(t) { return t.action_item; });\nconst netting_line = 'Schedule D netting: before harvest net short ' + money(st_before_c)\n  + ', net long ' + money(lt_before_c) + ', total ' + money(total_before_c)\n  + '; after harvesting ' + money(harv_c) + ' (short-term ' + money(harv_st_c)\n  + ' + long-term ' + money(harv_lt_c) + ') net short ' + money(st_after_c)\n  + ', net long ' + money(lt_after_c)\n  + (net_gain_c > 0 ? ', net gain ' + money(net_gain_c) : '')\n  + (net_loss_c > 0 ? ', net loss ' + money(net_loss_c)\n    + (limit_unknown ? ', capital-loss limit UNKNOWN (filing status unknown)'\n      : ', ' + money(allowance_c) + ' offsets other income (limit ' + money(limit_c)\n        + (isMfs ? ', married filing separately' : '') + '), ' + money(carry_c)\n        + ' carried forward (short-term ' + money(carry_st_c) + ', long-term ' + money(carry_lt_c) + ')') : '')\n  + '. Wash-deferred ' + money(deferred_c) + ' and IRA permanent-risk ' + money(blocked_c)\n  + ' are kept separate and are NOT in the harvestable total. Earliest safe rebuy '\n  + first.earliest_safe_rebuy_date + ' (sale + 31 days).';\nconst brief_context = 'Portfolio: ' + meta.portfolio_label + '. Planned sale ' + meta.planned_sale_date\n  + ', wash-sale window ' + first.wash_window_start + ' to ' + first.wash_window_end\n  + ', earliest safe rebuy ' + first.earliest_safe_rebuy_date + '. Filing status: '\n  + (meta.filing_status || 'unknown') + '. ' + lots.length + ' lots checked. Harvestable: short-term '\n  + money(harv_st_c) + ' + long-term ' + money(harv_lt_c) + ' = ' + money(harv_c)\n  + '. Wash-deferred (taxable replacement basis): ' + money(deferred_c)\n  + ' (kept separate). IRA permanent-loss risk: ' + money(blocked_c)\n  + ' (kept separate, never in the harvestable total). Gain lots not harvested: '\n  + totals.gain_count + ' (+' + money(gain_not_harvested_c) + ', $0 harvested - do not claim them). Unknown: '\n  + totals.unknown_count + ' lot(s), kept separate, never guessed. ' + netting_line\n  + ' Lot action list (the ONLY lots to discuss): ' + (harvest_lines.length ? harvest_lines.join('; ') : 'none') + '.'\n  + ' Confirm list (facts to confirm, do NOT put these on the harvest list and do NOT add any amount for them): '\n  + (confirm_lines.length ? confirm_lines.join('; ') : 'none') + '.'\n  + (rebuy_warning ? ' Rebuy warning: ' + rebuy_warning : '');\nconst next_step = verdict === 'HARVEST_READY'\n  ? 'Harvest-ready as entered: ' + money(harv_c) + ' harvestable (short-term ' + money(harv_st_c)\n    + ' + long-term ' + money(harv_lt_c) + '), no wash-sale purchase in the window, earliest safe rebuy '\n    + first.earliest_safe_rebuy_date + '. ' + netting_line\n    + ' No trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.'\n  : (brief_route === 'AI_BRIEF'\n    ? 'Advisor brief draft below. No trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.'\n    : 'Next step: no verified harvestable amount needs an advisor brief on this portfolio, but review is still needed - '\n      + (confirm_lines.join('; ') || netting_line)\n      + '. No trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.');\nreturn [{json: {\n  portfolio_label: meta.portfolio_label, planned_sale_date: meta.planned_sale_date,\n  filing_status: meta.filing_status, source: meta.source, lots: lots,\n  lot_lines: lots.map(function(t) { return t.lot_line; }),\n  harvest_lines: harvest_lines, action_lines: action_lines,\n  totals: totals, verdict: verdict, brief_route: brief_route,\n  flags: flags, netting_line: netting_line, rebuy_warning: rebuy_warning,\n  brief_context: brief_context, advisor_brief: null, next_step: next_step,\n  note: 'Planned sale ' + meta.planned_sale_date + ': harvestable ' + money(harv_c)\n    + ' (short-term ' + money(harv_st_c) + ' + long-term ' + money(harv_lt_c) + '), wash-deferred '\n    + money(deferred_c) + ' separate, IRA permanent-risk ' + money(blocked_c) + ' separate, '\n    + totals.unknown_count + ' unknown separate, ' + totals.gain_count + ' gain lot(s) $0 harvested. '\n    + netting_line + ' No trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.'\n}}];\n"
+   }
+  },
+  {
+   "id": "9f166058-8f5a-460f-83a3-b004e048577e",
+   "name": "Route by Verdict",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1480,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "60557a84-5e08-4bc1-9356-41f7b5c15327",
+          "leftValue": "={{ $json.brief_route }}",
+          "rightValue": "DETERMINISTIC",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "DETERMINISTIC"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9d9c064b-4694-4368-b5a4-9298a084c2cf",
+          "leftValue": "={{ $json.brief_route }}",
+          "rightValue": "AI_BRIEF",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "AI_BRIEF"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "AI_BRIEF"
+    }
+   }
+  },
+  {
+   "id": "ca03f96b-2309-40b8-b264-9938223d7d02",
+   "name": "AI Advisor Brief Draft",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1720,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You draft a short advisor brief for one taxable portfolio checked by deterministic code - you did NOT decide any number, and you must never say any trade has been placed, never recommend a specific trade as tax advice, and never decide whether a security is substantially identical. A CPA or tax advisor must review before any sale. Use ONLY the verified numbers and lists given; never invent a number, symbol or fact that is not in the input. The lot action list is the ONLY lots to discuss, each with its exact character, harvestable amount, and any deferred or IRA-blocked amount kept separate. Unknown lots go on a separate confirm list only, never on the harvest list, with no amount added for them. Gain lots are never claimed as harvestable. Harvestable, wash-deferred and IRA permanent-risk totals are never merged.</context>' + '<task>Return ONLY one JSON object, no markdown, no fences, no commentary, with flat keys: verdict, advisor_brief.</task>' + '<input>Verdict: ' + $json.verdict + ' | ' + $json.brief_context + '</input>' + '<rules>verdict must be exactly the verdict given. advisor_brief: under 200 words, plain and direct, addressed to the advisor/CPA reviewing the planned sale. Name each action-list lot with its character and exact harvestable amount, any wash-deferred amount as deferred into replacement basis, and any IRA amount as permanent-loss risk kept separate. Then the harvestable short-term, long-term and total amounts, the wash-deferred and IRA permanent-risk totals separately, the Schedule D netting result exactly as given, and the earliest safe rebuy date. Then name each confirm-list lot only as a fact to confirm, with no amount for it. Never add a number or fact not in the input. End with exactly: Draft for human review - no trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.</rules>' }}",
+    "options": {
+     "systemMessage": "You draft a short advisor brief for one flagged taxable portfolio, only from the verified numbers and lists given. Action list only for harvestable/deferred/blocked amounts, each kept separate; unknown lots are confirm items only with no amount; gain lots are never claimed. Never say any trade was placed; never give tax advice; a CPA or tax advisor must review before any sale; never invent numbers. Return ONLY the JSON object - no markdown, no fences, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "2ade27f0-dfc6-4c7e-a241-5f6b2105e32f",
+   "name": "Parse Brief",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1960,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<json>'} for the flagged\n// portfolio - recover the advisor brief draft and\n// re-attach it to the checked portfolio. Every number\n// always comes from Harvest Totals Check, never the AI.\n// The brief is a draft for a human to review - no trades\n// are placed, this is not tax advice, and a CPA or tax\n// advisor must review before any sale.\nconst base = $('Harvest Totals Check').first().json;\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet raw = textOf($json.output);\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\nlet parsed = null;\ntry { parsed = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }\n}\nlet draft = parsed && parsed.advisor_brief ? parsed.advisor_brief.toString().trim() : '';\nconst fallback = 'Advisor brief draft for this portfolio: ' + base.harvest_lines.join('; ')\n  + '. Harvestable total $' + base.totals.harvestable_total.toFixed(2)\n  + ' (short-term $' + base.totals.harvestable_short_term_total.toFixed(2)\n  + ' + long-term $' + base.totals.harvestable_long_term_total.toFixed(2)\n  + '); wash-deferred $' + base.totals.wash_deferred_total.toFixed(2)\n  + ' and IRA permanent-risk $' + base.totals.ira_permanent_risk_total.toFixed(2)\n  + ' kept separate. ' + base.netting_line + ' '\n  + (base.action_lines.length > base.harvest_lines.length\n    ? 'Also confirm: ' + base.action_lines.filter(function(l) { return base.harvest_lines.indexOf(l) === -1; }).join('; ') + '. '\n    : '')\n  + 'Draft for human review - no trades have been placed and this is not tax advice; a CPA or tax advisor must review before any sale.';\nreturn {json: Object.assign({}, base, {advisor_brief: draft || fallback})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "3029daea-4b5d-414e-910a-a55c1127775b",
+   "name": "Merge Results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    2200,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   }
+  },
+  {
+   "id": "b04620ec-1da6-4978-8d94-f021e981897e",
+   "name": "Build Harvest Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2440,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction esc(v) {\n  return (v === null || v === undefined ? '-' : v.toString())\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction money(v) { return v === null || v === undefined ? 'UNKNOWN' : '$' + v.toFixed(2); }\nconst rows = d.lots.map(function(t) {\n  return '<tr><td>' + esc(t.symbol) + '</td><td>' + esc(t.character || '-') + '</td><td>'\n    + esc(t.status) + '</td><td>' + money(t.loss_amount) + '</td><td>'\n    + money(t.harvestable_amount) + '</td><td>'\n    + (t.deferred_amount > 0 ? money(t.deferred_amount) + ' deferred' : '-')\n    + '</td><td>'\n    + (t.blocked_ira_amount > 0 ? money(t.blocked_ira_amount) + ' IRA permanent-risk (separate)' : '-')\n    + '</td><td>' + esc(t.flags.join('; ') || '-') + '</td></tr>';\n}).join('');\nconst t = d.totals;\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Tax-Loss Harvest Check - ' + esc(d.portfolio_label) + '</title></head><body>'\n  + '<h1>Tax-Loss Harvest Check</h1>'\n  + '<p>' + esc(d.portfolio_label) + ' | Planned sale: ' + esc(d.planned_sale_date)\n  + ' | Wash-sale window: ' + esc(t.wash_window_start) + ' to ' + esc(t.wash_window_end)\n  + ' | Earliest safe rebuy: ' + esc(t.earliest_safe_rebuy_date) + ' | Verdict: ' + d.verdict + '</p>'\n  + '<p><strong>Harvestable ' + money(t.harvestable_total) + ' (short-term ' + money(t.harvestable_short_term_total)\n  + ' + long-term ' + money(t.harvestable_long_term_total) + '). Wash-deferred ' + money(t.wash_deferred_total)\n  + ' separate. IRA permanent-risk ' + money(t.ira_permanent_risk_total) + ' separate. '\n  + t.gain_count + ' gain lot(s) $0 harvested, ' + t.unknown_count + ' unknown separate.</strong></p>'\n  + '<p>' + esc(d.netting_line) + '</p>'\n  + '<table border=\"1\" cellpadding=\"6\"><tr><th>Symbol</th><th>Character</th><th>Status</th><th>Loss</th><th>Harvestable</th><th>Wash-deferred</th><th>IRA risk</th><th>Flags</th></tr>' + rows + '</table>'\n  + (d.advisor_brief ? '<p><em>' + esc(d.advisor_brief) + '</em></p>' : '<p><em>' + esc(d.next_step) + '</em></p>')\n  + '<p><small>Deterministic code decides in integer cents: character held more than one year = long-term, one year or less = short-term; wash-sale window 30 days before through 30 after the sale; partial repurchase disallows only matched shares (taxable = deferred into replacement basis, IRA = permanent-loss risk with no basis increase, Rev. Rul. 2008-5); gain lots never harvested; missing basis/acquisition date/price or unknown substantially-identical status = UNKNOWN, never guessed, kept separate. Schedule D netting short vs short, long vs long, then crossover; net loss offsets other income up to $3,000 ($1,500 married filing separately), remainder carried forward keeping character, short-term used first. AI only drafts the advisor brief from the verified numbers when a wash/IRA/unknown review item is present. No trades are placed and this is not tax advice; a CPA or tax advisor must review before any sale. Substantially identical is a facts question the workflow never decides on its own.</small></p>'\n  + '</body></html>';\nreturn [{json: Object.assign({}, d, {report_html: html})}];\n"
+   }
+  },
+  {
+   "id": "d801ad89-8ec3-493b-b381-1e449bca0e80",
+   "name": "Respond — Harvest Check",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2680,
+    560
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ed12d814-f55d-4e9c-a9b4-4dbfff367b89",
+   "name": "Log Run Summary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2920,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  logged: true,\n  portfolio_label: d.portfolio_label,\n  planned_sale_date: d.planned_sale_date,\n  source: d.source,\n  verdict: d.verdict,\n  totals: d.totals,\n  flags: d.flags,\n  summary: 'Tax-loss harvest check ' + d.portfolio_label + ': ' + d.verdict + ', $'\n    + d.totals.harvestable_total + ' harvestable (short-term $'\n    + d.totals.harvestable_short_term_total + ' + long-term $'\n    + d.totals.harvestable_long_term_total + '), $'\n    + d.totals.wash_deferred_total + ' wash-deferred separate, $'\n    + d.totals.ira_permanent_risk_total + ' IRA permanent-risk separate, '\n    + d.totals.unknown_count + ' unknown separate.'\n}}];\n"
+   }
+  },
+  {
+   "id": "c7254b78-8cc1-4ba9-b4d5-9bd09f702fad",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1720,
+    60
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 8000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
