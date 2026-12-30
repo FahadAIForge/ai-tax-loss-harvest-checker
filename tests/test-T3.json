@@ -1,0 +1,36 @@
+{
+ "portfolio_label": "Gain and unknown only",
+ "planned_sale_date": "2026-12-29",
+ "filing_status": "single",
+ "realized_short_term": 1000,
+ "realized_long_term": 0,
+ "lots": [
+  {
+   "lot_id": "L5",
+   "symbol": "EEE",
+   "shares": 40,
+   "basis_per_share": 25,
+   "current_price": 40,
+   "acquisition_date": "2025-01-15",
+   "recent_purchases": []
+  },
+  {
+   "lot_id": "L6",
+   "symbol": "FFF",
+   "shares": 25,
+   "basis_per_share": null,
+   "current_price": 18,
+   "acquisition_date": "2025-05-01",
+   "recent_purchases": []
+  },
+  {
+   "lot_id": "L7",
+   "symbol": "III",
+   "shares": 10,
+   "basis_per_share": 50,
+   "current_price": 30,
+   "acquisition_date": null,
+   "recent_purchases": []
+  }
+ ]
+}

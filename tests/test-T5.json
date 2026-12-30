@@ -1,0 +1,72 @@
+{
+ "portfolio_label": "Partial mixed - wash and IRA traps",
+ "planned_sale_date": "2026-12-29",
+ "filing_status": "single",
+ "realized_short_term": 4200,
+ "realized_long_term": 6800,
+ "carryover_short_term_loss": 0,
+ "carryover_long_term_loss": 0,
+ "planned_rebuy_date": null,
+ "lots": [
+  {
+   "lot_id": "L1",
+   "symbol": "AAA",
+   "shares": 100,
+   "basis_per_share": 80,
+   "current_price": 55,
+   "acquisition_date": "2026-03-02",
+   "recent_purchases": []
+  },
+  {
+   "lot_id": "L3",
+   "symbol": "CCC",
+   "shares": 80,
+   "basis_per_share": 40,
+   "current_price": 31,
+   "acquisition_date": "2025-12-30",
+   "recent_purchases": [
+    {
+     "account_type": "taxable",
+     "shares": 10,
+     "purchase_date": "2026-12-15",
+     "substantially_identical": true,
+     "note": "dividend reinvestment"
+    }
+   ]
+  },
+  {
+   "lot_id": "L4",
+   "symbol": "DDD",
+   "shares": 60,
+   "basis_per_share": 95,
+   "current_price": 70,
+   "acquisition_date": "2023-05-01",
+   "recent_purchases": [
+    {
+     "account_type": "spouse_ira",
+     "shares": 60,
+     "purchase_date": "2026-12-20",
+     "substantially_identical": true
+    }
+   ]
+  },
+  {
+   "lot_id": "L5",
+   "symbol": "EEE",
+   "shares": 40,
+   "basis_per_share": 25,
+   "current_price": 40,
+   "acquisition_date": "2025-01-15",
+   "recent_purchases": []
+  },
+  {
+   "lot_id": "L6",
+   "symbol": "FFF",
+   "shares": 25,
+   "basis_per_share": null,
+   "current_price": 18,
+   "acquisition_date": "2025-05-01",
+   "recent_purchases": []
+  }
+ ]
+}

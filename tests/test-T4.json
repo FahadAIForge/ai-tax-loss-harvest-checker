@@ -1,0 +1,18 @@
+{
+ "portfolio_label": "MFS crossover",
+ "planned_sale_date": "2026-12-29",
+ "filing_status": "married_filing_separately",
+ "realized_short_term": 1000,
+ "realized_long_term": 0,
+ "lots": [
+  {
+   "lot_id": "L1",
+   "symbol": "JJJ",
+   "shares": 100,
+   "basis_per_share": 110,
+   "current_price": 60,
+   "acquisition_date": "2022-06-01",
+   "recent_purchases": []
+  }
+ ]
+}

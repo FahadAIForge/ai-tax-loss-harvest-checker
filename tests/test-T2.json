@@ -1,0 +1,30 @@
+{
+ "portfolio_label": "Clean harvest - loss limit",
+ "planned_sale_date": "2026-12-29",
+ "filing_status": "single",
+ "realized_short_term": 0,
+ "realized_long_term": 0,
+ "carryover_short_term_loss": 0,
+ "carryover_long_term_loss": 0,
+ "planned_rebuy_date": "2027-02-01",
+ "lots": [
+  {
+   "lot_id": "L1",
+   "symbol": "GGG",
+   "shares": 100,
+   "basis_per_share": 90,
+   "current_price": 50,
+   "acquisition_date": "2026-02-01",
+   "recent_purchases": []
+  },
+  {
+   "lot_id": "L2",
+   "symbol": "HHH",
+   "shares": 50,
+   "basis_per_share": 100,
+   "current_price": 60,
+   "acquisition_date": "2023-03-01",
+   "recent_purchases": []
+  }
+ ]
+}
